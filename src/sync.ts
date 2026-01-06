@@ -152,9 +152,9 @@ export async function sendEndpoints(
 export async function sendHeartbeat(
     username: string,
     apiKey: string
-): Promise<boolean> {
+): Promise<{ mode?: string }> {
     try {
-        await axios.post(
+        const response = await axios.post<{ mode?: string }>(
             getPanelUrl('HEARTBEAT'),
             {
                 timestamp: new Date().toISOString(),
@@ -170,9 +170,68 @@ export async function sendHeartbeat(
             }
         );
 
-        return true;
+        return response.data;
     } catch {
-        return false;
+        return {};
+    }
+}
+
+/**
+ * Register database connection with Panel
+ */
+export async function registerDatabase(
+    connectionString: string,
+    username: string,
+    apiKey: string
+): Promise<{ success: boolean; status?: string; message?: string }> {
+    try {
+        const response = await axios.post(
+            getPanelUrl('REGISTER_DATABASE'),
+            {
+                connectionString,
+                sdkVersion: require('../package.json').version
+            },
+            {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-gateops-username': username,
+                    'x-gateops-api-key': apiKey
+                },
+                timeout: 10000
+            }
+        );
+
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            return { success: false, message: error.message };
+        }
+        return { success: false, message: 'Failed to register database' };
+    }
+}
+
+/**
+ * Get SDK mode from Panel
+ */
+export async function getMode(
+    username: string,
+    apiKey: string
+): Promise<{ mode: string; status: string }> {
+    try {
+        const response = await axios.get<{ mode: string; status: string }>(
+            getPanelUrl('MODE'),
+            {
+                headers: {
+                    'x-gateops-username': username,
+                    'x-gateops-api-key': apiKey
+                },
+                timeout: 5000
+            }
+        );
+
+        return response.data;
+    } catch {
+        return { mode: 'pending', status: 'unknown' };
     }
 }
 

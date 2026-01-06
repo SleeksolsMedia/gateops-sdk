@@ -28,7 +28,13 @@ export const PANEL_ENDPOINTS = {
     ENDPOINTS: '/api/sdk/endpoints',
 
     // Heartbeat/health check
-    HEARTBEAT: '/api/sdk/heartbeat'
+    HEARTBEAT: '/api/sdk/heartbeat',
+
+    // Register database connection string
+    REGISTER_DATABASE: '/api/sdk/register-database',
+
+    // Get SDK mode (panel_reads_db or sdk_sends_data)
+    MODE: '/api/sdk/mode'
 } as const;
 
 /**
